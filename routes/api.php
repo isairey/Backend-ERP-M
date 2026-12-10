@@ -3,11 +3,13 @@
 
 use Illuminate\Support\Facades\Route;
 
+// Módulo de Trámites
 use App\Modules\Tramites\Controllers\TramiteController;
 use App\Modules\Tramites\Controllers\TipoTramiteController;
 use App\Modules\Tramites\Controllers\PlantillaDocumentoController;
 use App\Modules\Tramites\Controllers\TramiteEvidenciaController;
 
+// Módulos externos
 use App\Modules\Padron\Controllers\HabitanteController;
 use App\Modules\Administracion\Controllers\AutoridadPeriodoController;
 use App\Modules\Caja\Controllers\MovimientoFinancieroController;
@@ -20,48 +22,69 @@ Route::prefix('v1')->group(function () {
     |--------------------------------------------------------------------------
     */
 
-    Route::get('/tramites', [TramiteController::class, 'index']);
+    Route::prefix('tramites')->group(function () {
 
-    // Importante: esta ruta va antes de /tramites/{id}
-    Route::get('/tramites/siguiente-folio', [
-        TramiteController::class,
-        'siguienteFolio'
-    ]);
+        Route::get('/', [
+            TramiteController::class,
+            'index'
+        ]);
 
-    Route::post('/tramites', [
-        TramiteController::class,
-        'store'
-    ]);
+        Route::get('/siguiente-folio', [
+            TramiteController::class,
+            'siguienteFolio'
+        ]);
 
-    Route::get('/tramites/{id}', [
-        TramiteController::class,
-        'show'
-    ]);
+        Route::post('/', [
+            TramiteController::class,
+            'store'
+        ]);
 
-    Route::patch('/tramites/{id}/estatus', [
-        TramiteController::class,
-        'actualizarEstatus'
-    ]);
+        Route::get('/{id}', [
+            TramiteController::class,
+            'show'
+        ])->whereNumber('id');
 
-    Route::patch('/tramites/{id}/pago', [
-        TramiteController::class,
-        'actualizarPago'
-    ]);
+        Route::patch('/{id}/estatus', [
+            TramiteController::class,
+            'actualizarEstatus'
+        ])->whereNumber('id');
 
-    Route::post('/tramites/{id}/evidencias', [
-        TramiteEvidenciaController::class,
-        'store'
-    ]);
+        Route::patch('/{id}/pago', [
+            TramiteController::class,
+            'actualizarPago'
+        ])->whereNumber('id');
 
-    Route::get('/tramites/{id}/constancia-preview', [
-        TramiteController::class,
-        'constanciaPreview'
-    ]);
+        Route::get('/{id}/constancia-preview', [
+            TramiteController::class,
+            'constanciaPreview'
+        ])->whereNumber('id');
 
-    Route::get('/tramites/{id}/pdf', [
-        TramiteController::class,
-        'descargarPdf'
-    ]);
+        Route::get('/{id}/pdf', [
+            TramiteController::class,
+            'descargarPdf'
+        ])->whereNumber('id');
+
+    });
+
+    /*
+    |--------------------------------------------------------------------------
+    | EVIDENCIAS DE TRÁMITES
+    |--------------------------------------------------------------------------
+    */
+
+    Route::prefix('tramites/{tramiteId}/evidencias')
+        ->controller(TramiteEvidenciaController::class)
+        ->group(function () {
+
+            Route::get('/', 'index');
+
+            Route::get('/{evidenciaId}', 'show');
+
+            Route::post('/', 'store');
+
+            Route::delete('/{evidenciaId}', 'destroy');
+
+        });
 
     /*
     |--------------------------------------------------------------------------
@@ -69,20 +92,34 @@ Route::prefix('v1')->group(function () {
     |--------------------------------------------------------------------------
     */
 
-    Route::get('/tipos-tramite', [
-        TipoTramiteController::class,
-        'index'
-    ]);
+    Route::prefix('tipos-tramite')->group(function () {
 
-    Route::post('/tipos-tramite', [
-        TipoTramiteController::class,
-        'store'
-    ]);
+        Route::get('/', [
+            TipoTramiteController::class,
+            'index'
+        ]);
 
-    Route::put('/tipos-tramite/{id}', [
-        TipoTramiteController::class,
-        'update'
-    ]);
+        Route::post('/', [
+            TipoTramiteController::class,
+            'store'
+        ]);
+
+        Route::get('/{id}', [
+            TipoTramiteController::class,
+            'show'
+        ])->whereNumber('id');
+
+        Route::put('/{id}', [
+            TipoTramiteController::class,
+            'update'
+        ])->whereNumber('id');
+
+        Route::patch('/{id}/estado', [
+            TipoTramiteController::class,
+            'cambiarEstado'
+        ])->whereNumber('id');
+
+    });
 
     /*
     |--------------------------------------------------------------------------
@@ -90,20 +127,21 @@ Route::prefix('v1')->group(function () {
     |--------------------------------------------------------------------------
     */
 
-    Route::get('/tipos-tramite/{tipoId}/plantillas', [
-        PlantillaDocumentoController::class,
-        'index'
-    ]);
+    Route::prefix('tipos-tramite/{tipoTramiteId}/plantillas')
+        ->controller(PlantillaDocumentoController::class)
+        ->group(function () {
 
-    Route::post('/tipos-tramite/{tipoId}/plantillas', [
-        PlantillaDocumentoController::class,
-        'store'
-    ]);
+            Route::get('/', 'index');
 
-    Route::patch(
-        '/tipos-tramite/{tipoId}/plantillas/{plantillaId}/activar',
-        [PlantillaDocumentoController::class, 'activar']
-    );
+            Route::post('/', 'store');
+
+            Route::get('/{plantillaId}', 'show');
+
+            Route::patch('/{plantillaId}/activar', 'activar');
+
+            Route::patch('/{plantillaId}/desactivar', 'desactivar');
+
+        });
 
     /*
     |--------------------------------------------------------------------------
@@ -111,10 +149,19 @@ Route::prefix('v1')->group(function () {
     |--------------------------------------------------------------------------
     */
 
-    Route::get('/habitantes', [
-        HabitanteController::class,
-        'index'
-    ]);
+    Route::prefix('habitantes')->group(function () {
+
+        Route::get('/', [
+            HabitanteController::class,
+            'index'
+        ]);
+
+        Route::get('/{id}', [
+            HabitanteController::class,
+            'show'
+        ])->whereNumber('id');
+
+    });
 
     /*
     |--------------------------------------------------------------------------
@@ -122,10 +169,19 @@ Route::prefix('v1')->group(function () {
     |--------------------------------------------------------------------------
     */
 
-    Route::get('/autoridades-periodo', [
-        AutoridadPeriodoController::class,
-        'index'
-    ]);
+    Route::prefix('autoridades-periodo')->group(function () {
+
+        Route::get('/', [
+            AutoridadPeriodoController::class,
+            'index'
+        ]);
+
+        Route::get('/{id}', [
+            AutoridadPeriodoController::class,
+            'show'
+        ])->whereNumber('id');
+
+    });
 
     /*
     |--------------------------------------------------------------------------
@@ -133,9 +189,24 @@ Route::prefix('v1')->group(function () {
     |--------------------------------------------------------------------------
     */
 
-    Route::get('/movimientos-financieros', [
-        MovimientoFinancieroController::class,
-        'index'
-    ]);
+    Route::prefix('movimientos-financieros')->group(function () {
+
+        Route::get('/', [
+            MovimientoFinancieroController::class,
+            'index'
+        ]);
+
+        // Debe estar antes de /{id}
+        Route::get('/ingresos-vigentes', [
+            MovimientoFinancieroController::class,
+            'ingresosVigentes'
+        ]);
+
+        Route::get('/{id}', [
+            MovimientoFinancieroController::class,
+            'show'
+        ])->whereNumber('id');
+
+    });
 
 });
