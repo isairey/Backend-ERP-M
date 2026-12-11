@@ -14,7 +14,31 @@ use App\Modules\Padron\Controllers\HabitanteController;
 use App\Modules\Administracion\Controllers\AutoridadPeriodoController;
 use App\Modules\Caja\Controllers\MovimientoFinancieroController;
 
+/*
+|--------------------------------------------------------------------------
+| API V1
+|--------------------------------------------------------------------------
+*/
+
 Route::prefix('v1')->group(function () {
+
+    /*
+    |--------------------------------------------------------------------------
+    | INFORMACIÓN GENERAL DE LA API
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get('/', function () {
+        return response()->json([
+            'success' => true,
+            'message' => 'ERP API funcionando correctamente.',
+            'data' => [
+                'name' => 'ERP API',
+                'version' => '1.0.0',
+                'status' => 'operational',
+            ],
+        ]);
+    });
 
     /*
     |--------------------------------------------------------------------------
@@ -196,7 +220,7 @@ Route::prefix('v1')->group(function () {
             'index'
         ]);
 
-        // Debe estar antes de /{id}
+        // Rutas específicas antes de las rutas dinámicas.
         Route::get('/ingresos-vigentes', [
             MovimientoFinancieroController::class,
             'ingresosVigentes'
